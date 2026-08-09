@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<title>JeyScripts | Unlock Center</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23080808' stroke='%23dc2626' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23ef4444'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080808;
+  --surface:   #0f0f0f;
+  --surface2:  #161616;
+  --border:    rgba(220,38,38,.18);
+  --border-hi: rgba(220,38,38,.45);
+  --red-dim:   #7f1d1d;
+  --red-mid:   #991b1b;
+  --red-core:  #dc2626;
+  --red-soft:  rgba(220,38,38,.08);
+  --text:      #f5f5f5;
+  --text-sub:  #a1a1a1;
+  --text-mute: #525252;
+  --accent:    #ef4444;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(185,28,28,.55) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 80% 85%, rgba(127,29,29,.30) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 35% at 10% 70%, rgba(153,27,27,.18) 0%, transparent 55%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+html, body {
+  touch-action: pan-x pan-y;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Subtle grid texture — fixed so it never scrolls */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.overlay {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 16px;
+}
+
+/* ── Card ── */
+.container {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border: 2.3px solid var(--border);
+  border-radius: 24px;
+  padding: 40px 32px 36px;
+  text-align: center;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.6),
+    0 32px 64px rgba(0,0,0,.6),
+    0 0 80px rgba(185,28,28,.07);
+}
+@media(max-width:400px){ .container{ padding:28px 18px 28px; border-radius:18px; } }
+
+/* ── Loading ── */
+#loading { animation: fadeUp .4s ease both; }
+.load-logo { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; letter-spacing:-.5px; color:var(--text); margin-bottom:20px; }
+.load-logo span { color: var(--accent); }
+.load-bar-wrap { width:160px; margin:0 auto 12px; height:3px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+.load-bar { height:100%; width:0; background: linear-gradient(90deg, var(--red-mid), var(--accent)); border-radius:99px; animation: loadProgress 1.8s ease forwards; }
+@keyframes loadProgress { to { width:100%; } }
+.load-sub { font-size:12px; color:#7f1d1d; letter-spacing:.8px; text-transform:uppercase; font-weight:600; }
+
+/* ── Header ── */
+.logo-area { margin-bottom:28px; }
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--red-soft);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 14px 6px 8px;
+  margin-bottom: 20px;
+}
+.logo-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent); animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.logo-label { font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); }
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.5px;
+  color: var(--text);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+@media(max-width:400px){ h1{ font-size:24px; } }
+.subtitle { font-size:13px; color:rgba(239,68,68,.5); line-height:1.6; letter-spacing:.2px; }
+
+/* ── Progress ── */
+.progress-section { margin: 28px 0 24px; }
+.progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.progress-label { font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:rgba(220,38,38,.5); }
+#counter { font-size:12px; font-weight:800; color:var(--accent); letter-spacing:.5px; text-shadow:0 0 10px rgba(239,68,68,.4); }
+
+.bar {
+  width:100%; height:6px;
+  background:var(--surface2);
+  border-radius:99px;
+  overflow:hidden;
+  margin-bottom:16px;
+}
+.fill {
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg, var(--red-mid), var(--accent));
+  border-radius:99px;
+  transition: width 1s cubic-bezier(.65,0,.35,1);
+}
+
+/* Step dots */
+.step-dots { display:flex; justify-content:center; gap:6px; }
+.step-dot {
+  width:8px; height:8px; border-radius:50%;
+  background: var(--surface2);
+  border: 1px solid rgba(220,38,38,.2);
+  transition: all .4s ease;
+}
+.step-dot.active { background:var(--accent); border-color:var(--accent); box-shadow:0 0 8px rgba(220,38,38,.5); }
+.step-dot.done { background:var(--red-dim); border-color:var(--red-dim); }
+
+/* ── Divider ── */
+.divider { width:100%; height:1px; background:var(--border); margin:24px 0; }
+
+/* ── Section label ── */
+.section-label {
+  font-size:10px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; color:rgba(220,38,38,.45);
+  text-align:left; margin-bottom:10px;
+}
+
+/* ── Task buttons ── */
+.task-btn {
+  width:100%; margin-top:8px;
+  padding:14px 16px;
+  border: 1px solid var(--border);
+  border-radius:14px;
+  background: var(--surface2);
+  color: var(--text-mute);
+  font-size:14px; font-weight:500;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  display:flex; align-items:center; gap:14px;
+  transition: border-color .2s ease, opacity .2s ease, transform .2s ease;
+  position:relative; overflow:hidden;
+  text-align:left;
+}
+@media(max-width:400px){ .task-btn{ padding:14px 12px; min-height:64px; } }
+
+.task-btn::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(220,38,38,.06), transparent);
+  opacity:0; transition:opacity .2s;
+}
+
+/* Step number badge */
+.step-num {
+  width:36px; height:36px; border-radius:10px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.06);
+  color: var(--text-mute);
+  transition: all .2s;
+}
+
+.btn-text { flex:1; }
+.btn-title { font-size:14px; font-weight:600; color:var(--text-mute); transition:color .2s; }
+.btn-status { font-size:11px; color:var(--text-mute); margin-top:2px; transition:color .2s; }
+.btn-chevron { font-size:18px; color:var(--text-mute); opacity:.4; transition:all .2s; }
+
+/* Active state */
+.task-btn.active {
+  border-color: var(--border-hi);
+  background: linear-gradient(135deg, #130404, #1c0606);
+  color: var(--text);
+}
+.task-btn.active::before {
+  content:'';
+  position:absolute; inset:0; border-radius:14px;
+  box-shadow: 0 0 16px rgba(220,38,38,.15), inset 0 1px 0 rgba(220,38,38,.08);
+  animation: softPulse 2.5s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes softPulse {
+  0%,100%{ opacity:0; }
+  50%{ opacity:1; }
+}
+.task-btn.active::after { opacity:1; }
+.task-btn.active .step-num { background:rgba(220,38,38,.12); border-color:rgba(220,38,38,.25); color:var(--accent); }
+.task-btn.active .btn-title { color:var(--text); }
+.task-btn.active .btn-status { color:rgba(239,68,68,.7); }
+.task-btn.active .btn-chevron { color:var(--accent); opacity:.7; }
+.task-btn.active:hover { border-color:rgba(220,38,38,.6); transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,0,0,.4); }
+
+/* Locked */
+.task-btn.locked-btn { opacity:.35; cursor:not-allowed; }
+
+/* Waiting */
+.task-btn.waiting-btn {
+  border-color:rgba(220,38,38,.25);
+  animation:none;
+  background:var(--surface2);
+}
+.task-btn.waiting-btn .btn-title { color:var(--text-sub); }
+
+/* Done */
+.task-btn.completed-btn {
+  border-color:rgba(34,197,94,.15) !important;
+  background:linear-gradient(135deg,#030f06,#051209) !important;
+  animation:none !important;
+  cursor:default;
+}
+.task-btn.completed-btn .step-num { background:rgba(34,197,94,.1); border-color:rgba(34,197,94,.2); color:#4ade80; }
+.task-btn.completed-btn .btn-title { color:#4ade80 !important; }
+.task-btn.completed-btn .btn-status { color:rgba(74,222,128,.5) !important; }
+.task-btn.completed-btn .btn-chevron { display:none; }
+
+/* Countdown badge */
+.countdown-badge {
+  display:flex; align-items:center; gap:5px;
+  background:rgba(220,38,38,.1);
+  border:1px solid rgba(220,38,38,.2);
+  color:#f87171;
+  border-radius:8px;
+  padding:4px 10px;
+  font-size:11px; font-weight:700;
+  white-space:nowrap;
+}
+.spinner {
+  width:10px; height:10px;
+  border:1.5px solid rgba(248,113,113,.2);
+  border-top-color:#f87171;
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  flex-shrink:0;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ── Unlock button ── */
+#getScript { display:none; margin-top:4px; }
+.unlock-btn {
+  width:100%; padding:15px 20px;
+  border:none; border-radius:14px;
+  background: linear-gradient(135deg, #1a0505 0%, #2d0808 50%, #1f0606 100%);
+  border:1px solid rgba(220,38,38,.3);
+  color:rgba(252,165,165,.9);
+  font-size:15px; font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:all .2s;
+  letter-spacing:-.1px;
+}
+.unlock-btn:hover {
+  background:linear-gradient(135deg,#220707,#380c0c,#280808);
+  border-color:rgba(220,38,38,.5);
+  color:#fca5a5;
+  transform:translateY(-1px);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.unlock-btn:active{ transform:translateY(0); }
+
+/* ── Script area ── */
+.script-container { display:none; margin-top:4px; }
+.script-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.script-title-label { font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:rgba(220,38,38,.5); }
+.script-lang { font-size:10px; font-weight:700; color:#ef4444; background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.2); border-radius:4px; padding:2px 8px; letter-spacing:.5px; }
+
+#scriptArea {
+  width:100%; height:100px;
+  background:#060606;
+  color:#fca5a5;
+  border:1px solid rgba(220,38,38,.15);
+  border-radius:10px;
+  padding:14px 16px;
+  font-family:'Courier New',monospace;
+  font-size:12px;
+  resize:none; overflow-y:auto;
+  word-break:break-all; white-space:pre-wrap;
+  line-height:1.7;
+  scrollbar-width:thin;
+  scrollbar-color:#3f0808 #0a0a0a;
+}
+#scriptArea::-webkit-scrollbar{ width:4px; }
+#scriptArea::-webkit-scrollbar-track{ background:#0a0a0a; border-radius:99px; }
+#scriptArea::-webkit-scrollbar-thumb{ background:#3f0808; border-radius:99px; }
+
+#copyBtn {
+  width:100%; margin-top:8px; padding:13px;
+  font-size:13px; font-weight:600; border-radius:10px;
+  background:var(--surface2);
+  border:1px solid rgba(255,255,255,.06);
+  cursor:pointer; color:var(--text-sub);
+  font-family:'Inter',sans-serif;
+  transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+#copyBtn:hover { border-color:rgba(220,38,38,.3); color:var(--text); background:#1a1a1a; }
+#copyBtn.copied { background:linear-gradient(135deg,#030f06,#051209); border-color:rgba(34,197,94,.25); color:#4ade80; }
+@media(max-width:400px){ #copyBtn{ min-height:52px; font-size:14px; } }
+
+/* ── Completion overlay ── */
+.hidden { display:none !important; }
+#completionOverlay {
+  display:none; position:fixed; inset:0; z-index:999;
+  justify-content:center; align-items:center;
+  background:rgba(0,0,0,.8);
+  backdrop-filter:blur(6px);
+}
+#completionOverlay.show { display:flex; }
+.completion-box {
+  background:var(--surface);
+  border:1px solid var(--border-hi);
+  border-radius:24px;
+  padding:44px 36px 40px;
+  text-align:center;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 32px 80px rgba(0,0,0,.7), 0 0 60px rgba(185,28,28,.12);
+  animation:popIn .35s cubic-bezier(.175,.885,.32,1.275) both;
+  max-width:320px; width:90%;
+}
+@keyframes popIn{ from{transform:scale(.75);opacity:0} to{transform:scale(1);opacity:1} }
+.completion-icon { font-size:52px; margin-bottom:16px; display:block; animation:bounceIn .5s .1s both; }
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.completion-title { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin-bottom:8px; }
+.completion-sub { color:var(--text-sub); font-size:13px; margin-bottom:28px; line-height:1.6; }
+.completion-close {
+  width:100%; padding:13px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1a0505,#2d0808);
+  border:1px solid rgba(220,38,38,.3);
+  font-size:14px; font-weight:600;
+  cursor:pointer; color:rgba(252,165,165,.9);
+  font-family:'Inter',sans-serif;
+  transition:all .2s;
+}
+.completion-close:hover { border-color:rgba(220,38,38,.5); color:#fca5a5; transform:translateY(-1px); }
+
+/* ── Particles ── */
+.particle {
+  position:fixed; width:6px; height:6px; border-radius:50%;
+  pointer-events:none; z-index:1000;
+  will-change: transform, opacity;
+  animation:particleFly 1s ease-out forwards;
+}
+@keyframes particleFly{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}
+}
+
+/* ── Vignette ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(180,10,10,.13) 75%, rgba(120,0,0,.32) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Ambient particles ── */
+.amb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  animation: ambFloat linear infinite;
+  opacity: 0;
+}
+@keyframes ambFloat {
+  0%   { transform: translateY(0)      scale(0);   opacity: 0; }
+  8%   { opacity: .7; }
+  85%  { opacity: .5; }
+  100% { transform: translateY(-105vh) scale(1.1); opacity: 0; }
+}
+
+/* ── Animated checkmark ── */
+.check-svg {
+  width:20px; height:20px; flex-shrink:0;
+}
+.check-circle {
+  fill: none;
+  stroke: rgba(34,197,94,.25);
+  stroke-width: 2;
+}
+.check-tick {
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: drawTick .4s cubic-bezier(.65,0,.35,1) forwards;
+}
+@keyframes drawTick {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ── Card border pulse when task active ── */
+.container.task-active::before {
+  content:'';
+  position:absolute; inset:-2px; border-radius:26px;
+  box-shadow: 0 0 40px rgba(220,38,38,.28), 0 0 80px rgba(185,28,28,.18);
+  animation: cardPulse 2.5s ease-in-out infinite;
+  pointer-events:none; z-index:-1;
+}
+.container { position:relative; }
+@keyframes cardPulse {
+  0%,100%{ opacity:0; }
+  50%{ opacity:1; }
+}
+
+/* ── Glow ring on completion ── */
+.glow-ring {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.glow-ring-inner {
+  width: 520px; height: 520px;
+  border-radius: 50%;
+  border: 2px solid rgba(220,38,38,.7);
+  box-shadow: 0 0 40px rgba(220,38,38,.4), inset 0 0 40px rgba(220,38,38,.1);
+  will-change: transform, opacity;
+  animation: ringExpand .9s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes ringExpand {
+  0%   { transform: scale(0);   opacity: 1; }
+  70%  { opacity: .6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* ── Page open animation ── */
+@keyframes pageReveal {
+  0%   { opacity:0; transform: scale(.96) translateY(20px); }
+  100% { opacity:1; transform: scale(1)   translateY(0); }
+}
+.overlay {
+  animation: pageReveal .7s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* ── Animations ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="overlay">
+<div class="container">
+
+  <!-- Loading -->
+  <div id="loading">
+    <div class="load-logo">Jey<span>Scripts</span></div>
+    <div class="load-bar-wrap"><div class="load-bar"></div></div>
+    <div class="load-sub">Loading...</div>
+  </div>
+
+  <!-- Main -->
+  <div id="main" class="hidden">
+
+    <!-- Header -->
+    <div class="logo-area">
+      <div class="logo-badge">
+        <div class="logo-dot"></div>
+        <span class="logo-label">JeyScripts</span>
+      </div>
+      <h1>Unlock Your Script</h1>
+      <p class="subtitle">Complete all 3 tasks below to unlock access</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">Progress</span>
+        <span id="counter">0 / 3</span>
+      </div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="step-dots">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-label">— Required Tasks —</div>
+
+    <!-- Tasks -->
+    <button id="subBtn" class="task-btn active" onclick="subscribeTask()">
+      <div class="step-num" id="subNum">1</div>
+      <div class="btn-text">
+        <div class="btn-title">Subscribe to Channel</div>
+        <div class="btn-status">Step 1 of 3 · YouTube</div>
+      </div>
+      <div class="btn-chevron">›</div>
+    </button>
+
+    <button id="likeBtn" class="task-btn locked-btn" onclick="likeTask()" disabled>
+      <div class="step-num" id="likeNum">2</div>
+      <div class="btn-text">
+        <div class="btn-title">Like the Video</div>
+        <div class="btn-status">Complete step 1 first</div>
+      </div>
+      <div class="btn-chevron">›</div>
+    </button>
+
+    <button id="commentBtn" class="task-btn locked-btn" onclick="commentTask()" disabled>
+      <div class="step-num" id="commentNum">3</div>
+      <div class="btn-text">
+        <div class="btn-title">Comment on the Video</div>
+        <div class="btn-status">Complete step 2 first</div>
+      </div>
+      <div class="btn-chevron">›</div>
+    </button>
+
+    <!-- Unlock -->
+    <div id="getScript">
+      <div class="divider"></div>
+      <button class="unlock-btn" onclick="showScript()">
+        <span>🔓</span> Get Script
+      </button>
+    </div>
+
+    <!-- Script -->
+    <div class="script-container" id="scriptContainer">
+      <div class="divider"></div>
+      <div class="script-header">
+        <span class="script-title-label">Your Script</span>
+        <span class="script-lang">Script</span>
+      </div>
+      <textarea id="scriptArea" readonly></textarea>
+      <button id="copyBtn" onclick="copyScript()">
+        <span id="copyIcon">⎘</span> <span id="copyText">Copy Script</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Completion overlay -->
+<div id="completionOverlay">
+  <div class="completion-box">
+    <span class="completion-icon">🎉</span>
+    <div class="completion-title">All Done!</div>
+    <p class="completion-sub">All tasks complete.<br>Your script is ready.</p>
+    <button class="completion-close" onclick="closeCompletion()">Get My Script</button>
+  </div>
+</div>
+
+<script>
+const CHANNEL_LINK = "https://youtube.com/@jeyscripts?si=qatbtuQ1IRr4cdjL";
+const VIDEO_LINK   = "https://youtu.be/pcFnTMs2uKw?si=y6C8ifugHKOGqv27";
+const SCRIPT_TEXT  = `loadstring(game:HttpGet("https://api.jnkie.com/api/v1/luascripts/public/03028ff8966342972ad703fce206a6b32cb87e4942251f5355483b1f5f641b78/download"))()`;
+
+let completed = 0, subscribed = false, liked = false, commented = false;
+let activeCountdown = null;
+
+document.getElementById("scriptArea").value = SCRIPT_TEXT;
+
+setTimeout(() => {
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("main").classList.remove("hidden");
+  document.getElementById("main").style.animation = "fadeUp .4s ease both";
+}, 2000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!activeCountdown) return;
+  if (document.visibilityState === "hidden") activeCountdown.pause();
+  else activeCountdown.resume();
+});
+
+// ── Real link validation ──
+// Opens the URL, then waits until the user actually leaves the tab (visibilitychange hidden)
+// before starting the countdown — so they can't just click and immediately get credit.
+function openAndWait(url, btn, seconds, onDone) {
+  window.open(url, "_blank");
+  btn.disabled = true;
+  btn.classList.remove("active");
+  btn.classList.add("waiting-btn");
+  btn.querySelector(".btn-status").textContent = "Go complete the task, then come back...";
+  const chevron = btn.querySelector(".btn-chevron");
+  if (chevron) chevron.remove();
+
+  let userLeft = false;
+
+  function onHidden() {
+    if (userLeft) return;
+    userLeft = true;
+    // They actually navigated away — now wait for them to come back
+    function onReturn() {
+      if (document.visibilityState === "visible") {
+        document.removeEventListener("visibilitychange", onReturn);
+        startCountdown(btn, seconds, onDone);
+      }
+    }
+    document.addEventListener("visibilitychange", onReturn);
+  }
+
+  function onVisible() {
+    // If they clicked but never left, keep waiting
+    if (!userLeft) return;
+    document.removeEventListener("visibilitychange", onVisible);
+  }
+
+  // Listen for the tab going hidden (they left to YouTube)
+  document.addEventListener("visibilitychange", function waitForLeave() {
+    if (document.visibilityState === "hidden") {
+      document.removeEventListener("visibilitychange", waitForLeave);
+      onHidden();
+    }
+  });
+}
+
+function startCountdown(btn, seconds, onDone) {
+  let remaining = seconds;
+  btn.querySelector(".btn-status").textContent = "Verifying...";
+
+  const badge = document.createElement("div");
+  badge.className = "countdown-badge";
+  const sp = document.createElement("div"); sp.className = "spinner";
+  const tm = document.createElement("span"); tm.textContent = remaining + "s";
+  badge.appendChild(sp); badge.appendChild(tm);
+  btn.appendChild(badge);
+
+  let paused = false;
+  const id = setInterval(() => {
+    if (paused) return;
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(id);
+      badge.remove();
+      activeCountdown = null;
+      onDone();
+    } else {
+      tm.textContent = remaining + "s";
+    }
+  }, 1000);
+
+  activeCountdown = { pause(){ paused=true; }, resume(){ paused=false; } };
+}
+
+function updateProgress() {
+  document.getElementById("counter").textContent = completed + " / 3";
+  document.getElementById("fill").style.width = (completed / 3 * 100) + "%";
+  for (let i = 1; i <= 3; i++) {
+    const d = document.getElementById("dot" + i);
+    d.classList.remove("active","done");
+    if (i <= completed) d.classList.add("done");
+    else if (i === completed + 1) d.classList.add("active");
+  }
+  if (completed >= 3) {
+    spawnParticles();
+    glowRing();
+    setTimeout(() => document.getElementById("completionOverlay").classList.add("show"), 700);
+  }
+}
+
+function unlockNext(id, numId, step) {
+  const btn = document.getElementById(id);
+  btn.disabled = false;
+  btn.classList.remove("locked-btn");
+  btn.classList.add("active");
+  btn.querySelector(".btn-status").textContent = "Step " + step + " of 3";
+  if (!btn.querySelector(".btn-chevron")) {
+    const ch = document.createElement("div");
+    ch.className = "btn-chevron"; ch.textContent = "›";
+    btn.appendChild(ch);
+  }
+}
+
+// ── Animated SVG checkmark ──
+function makeCheckmark() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.classList.add("check-svg");
+
+  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  circle.setAttribute("cx", "12"); circle.setAttribute("cy", "12"); circle.setAttribute("r", "10");
+  circle.classList.add("check-circle");
+
+  const tick = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  tick.setAttribute("points", "7,12 10.5,15.5 17,9");
+  tick.classList.add("check-tick");
+
+  svg.appendChild(circle);
+  svg.appendChild(tick);
+  return svg;
+}
+
+function markDone(btn, label) {
+  const numEl = btn.querySelector(".step-num");
+  if (numEl) {
+    numEl.textContent = "";
+    numEl.appendChild(makeCheckmark());
+  }
+  btn.querySelector(".btn-title").textContent = label;
+  btn.querySelector(".btn-status").textContent = "Completed";
+  btn.classList.remove("waiting-btn","active");
+  btn.classList.add("completed-btn");
+  btn.disabled = true;
+}
+
+// ── Glow ring on completion ──
+function glowRing() {
+  const wrap = document.createElement("div");
+  wrap.className = "glow-ring";
+  const ring = document.createElement("div");
+  ring.className = "glow-ring-inner";
+  wrap.appendChild(ring);
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 1000);
+}
+
+function subscribeTask() {
+  if (subscribed) return;
+  const btn = document.getElementById("subBtn");
+  setCardPulse(true);
+  openAndWait(CHANNEL_LINK, btn, 6, () => {
+    subscribed = true; completed++;
+    haptic();
+    markDone(btn, "Subscribed");
+    unlockNext("likeBtn", "likeNum", 2);
+    updateProgress();
+  });
+}
+
+function likeTask() {
+  if (liked || !subscribed) return;
+  const btn = document.getElementById("likeBtn");
+  openAndWait(VIDEO_LINK, btn, 6, () => {
+    liked = true; completed++;
+    haptic();
+    markDone(btn, "Video Liked");
+    unlockNext("commentBtn", "commentNum", 3);
+    updateProgress();
+  });
+}
+
+function commentTask() {
+  if (commented || !liked) return;
+  const btn = document.getElementById("commentBtn");
+  openAndWait(VIDEO_LINK, btn, 6, () => {
+    commented = true; completed++;
+    haptic();
+    setCardPulse(false);
+    markDone(btn, "Comment Posted");
+    updateProgress();
+  });
+}
+
+function showScript() {
+  document.getElementById("getScript").style.display = "none";
+  document.getElementById("scriptContainer").style.display = "block";
+}
+
+function closeCompletion() {
+  document.getElementById("completionOverlay").classList.remove("show");
+  document.getElementById("getScript").style.display = "block";
+}
+
+function copyScript() {
+  navigator.clipboard.writeText(SCRIPT_TEXT).then(() => {
+    document.getElementById("copyIcon").textContent = "✓";
+    document.getElementById("copyText").textContent = "Copied!";
+    document.getElementById("copyBtn").classList.add("copied");
+    setTimeout(() => {
+      document.getElementById("copyIcon").textContent = "⎘";
+      document.getElementById("copyText").textContent = "Copy Script";
+      document.getElementById("copyBtn").classList.remove("copied");
+    }, 2000);
+  });
+}
+
+function spawnParticles() {
+  const colors = ["#ef4444","#dc2626","#b91c1c","#991b1b","#f87171","#7f1d1d"];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.left = (20 + Math.random() * 60) + "vw";
+    p.style.top  = (20 + Math.random() * 60) + "vh";
+    const angle = Math.random() * 2 * Math.PI;
+    const dist  = 60 + Math.random() * 120;
+    p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+    p.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+function haptic() {
+  if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+}
+
+function setCardPulse(on) {
+  document.querySelector(".container").classList.toggle("task-active", on);
+}
+
+// Ambient floating particles
+(function spawnAmbient() {
+  const colors = ["#ef4444","#dc2626","#b91c1c","#7f1d1d","#f87171"];
+  function spawn() {
+    const p = document.createElement("div");
+    p.className = "amb";
+    const size = 3 + Math.random() * 5;
+    p.style.width  = size + "px";
+    p.style.height = size + "px";
+    p.style.left   = (Math.random() * 100) + "vw";
+    p.style.top    = "100vh";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    const dur = 6 + Math.random() * 10;
+    p.style.animationDuration = dur + "s";
+    p.style.animationDelay   = (Math.random() * 4) + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), (dur + 4) * 1000);
+  }
+  for (let i = 0; i < 12; i++) setTimeout(spawn, Math.random() * 5000);
+  setInterval(spawn, 900);
+})();
+</script>
+</body>
+</html>
